@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Malaysia Automotive Market Dashboard, 2007–2026 YTD</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<style>
+:root{--bg:#F8FAFC;--card:#fff;--bd:#E2E8F0;--tx:#0F172A;--mu:#64748B;--pos:#059669;--neg:#DC2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1220;--card:#111A2C;--bd:#233049;--tx:#E5EAF3;--mu:#94A3B8}}
+:root[data-theme="dark"]{--bg:#0B1220;--card:#111A2C;--bd:#233049;--tx:#E5EAF3;--mu:#94A3B8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.w{max-width:1240px;margin:0 auto;padding:16px}.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 4px}.mu{color:var(--mu);font-size:12px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.bar{position:sticky;top:0;z-index:5;margin:12px 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px;margin:12px 0}
+.k{font-size:24px;font-weight:700;margin-top:4px}.ch{height:420px;width:100%}
+button,select,input[type=file]{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:5px 9px;cursor:pointer}
+button.on{background:var(--tx);color:var(--bg)}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.note{border-left:3px solid #D97706;padding:8px 12px;margin:12px 0;font-size:13px;background:var(--card);border-radius:4px}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:6px;border-bottom:1px solid var(--bd)}th:first-child,td:first-child{text-align:left}th{cursor:pointer;color:var(--mu);font-weight:500}
+.empty{height:420px;display:flex;align-items:center;justify-content:center;color:var(--mu);text-align:center;padding:20px}
+input[type=range]{width:150px}
+</style></head><body><div class="w">
+<div class="top"><div><h1>Malaysia Automotive Sales &amp; Market Dynamics</h1><div class="mu">2007–2026 YTD · MAA TIV and JPJ registrations</div></div>
+<div class="row"><label class="c" style="padding:5px 9px">Load JPJ CSV (data.gov.my) <input type="file" id="f" accept=".csv"></label><button id="th">Light / Dark</button></div></div>
+<div class="c bar">
+<div class="row"><select id="a"></select>–<select id="b"></select><input type="range" id="ra" min="2007" max="2026"><input type="range" id="rb" min="2007" max="2026"></div>
+<div class="row" id="q"></div>
+<label class="row"><input type="checkbox" id="ytd"> Comparable YTD (same months across all years)</label>
+<select id="lens"><option value="all">All vehicles</option><option value="nat">National vs. Non-National</option><option value="pc">Passenger vs. Commercial</option></select></div>
+<div class="note" id="src"></div>
+<div class="g5" id="kpi"></div>
+<div class="c"><h2>20-year macro cycle</h2><div class="row mu"><label><input type="checkbox" id="ann" checked> Policy annotations</label></div><div id="hero" class="ch"></div></div>
+<div class="c" style="margin-top:12px"><h2>Multi-year monthly workbench</h2><div class="row" id="yp"></div>
+<div class="row" style="margin:8px 0"><span class="mu">View</span><select id="mode"><option value="stk">Grouped stacked</option><option value="clu">Clustered totals</option><option value="cum">Cumulative pace</option></select><span class="mu">Stack by</span><select id="stk"><option value="tier">Brand tier</option><option value="fuel">Fuel type</option></select></div>
+<div class="mu">Seasonality: pre-Hari Raya buying lifts the preceding months, Chinese New Year typically dents Jan–Feb, Q4 year-end promotions lift Oct–Dec.</div><div id="wb" class="ch"></div></div>
+<div class="g2"><div class="c"><h2>OEM share and momentum</h2><div id="oem" class="ch"></div></div><div class="c"><h2>Powertrain transition</h2><div id="fuel" class="ch"></div></div></div>
+<div class="c"><h2>Key takeaways</h2><ul id="tk"></ul></div>
+<div class="c" style="margin-top:12px"><div class="top"><h2>Summary table</h2><button id="dl">Download filtered CSV</button></div><table id="tb"></table></div>
+<div class="mu" style="margin:16px 0"><b>Methodology and sources.</b> MAA TIV counts member-distributor sales; JPJ registrations cover all legally registered vehicles, including non-MAA brands such as Tesla and direct imports, so the two are not interchangeable. Built-in: MAA annual TIV 2007–2024 (entered from MAA statements; verify at maa.org.my before external use) and JPJ registrations aggregated from the uploaded cars_2026.csv (715,880 rows, 1 Jan–31 Oct 2026, all vehicle types; fuel ‘other’ counted as petrol, greendiesel and hybrid-diesel mapped to diesel/hybrid). 2025 has no source data here. Brand, fuel and monthly views cover 2026 only until more JPJ years are uploaded. No future months are shown.</div></div>
+<script>
+document.addEventListener('DOMContentLoaded',function(){window.UPD='';
+var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var TIV={2007:487176,2008:548115,2009:536905,2010:605156,2011:600123,2012:627753,2013:655793,2014:666674,2015:666465,2016:580124,2017:576635,2018:598714,2019:604287,2020:529434,2021:508911,2022:720658,2023:799731,2024:816747};
+var ANN=[[2009,'GFC'],[2015,'GST'],[2020,'COVID / SST exemption'],[2022,'Post-SST backlog'],[2024,'Diesel subsidy reform'],[2025,'OPR cut'],[2026,'CBU EV duty']];
+var NAT=['PROTON','PERODUA'],JP=['TOYOTA','HONDA','MITSUBISHI','MAZDA','NISSAN','SUZUKI','SUBARU','LEXUS','DAIHATSU'],CN=['BYD','CHERY','JAECOO','JETOUR','GEELY','GAC','MG','OMODA','DEEPAL','XPENG','NETA','ZEEKR'];
+var COL={Perodua:'#0F766E',Proton:'#C8102E',Japanese:'#1E3A8A',Chinese:'#D97706',Others:'#CBD5E1',Petrol:'#64748B',Diesel:'#1E3A8A',Hybrid:'#6366F1',BEV:'#059669'};
+function fin(o){o.maxY=0;o.maxM=0;o.cy={};o.forEach(function(r){if(r.y>o.maxY||(r.y==o.maxY&&r.m>o.maxM)){o.maxY=r.y;o.maxM=r.m}});o.forEach(function(r){if(r.y==o.maxY)o.cy[r.b]=(o.cy[r.b]||0)+r.n});return o}
+var EMB=[];
+var R=fin(EMB.map(function(a){return{y:a[0],m:a[1],b:a[2],f:a[3],t:tier(a[2]),n:a[4]}})),Y0=2007,Y1=2024,YMAX=2026,sel=[],$=function(i){return document.getElementById(i)},ch={};
+var fm=function(n){return n==null?'n/a':Math.round(n).toLocaleString('en-MY')};
+function tier(b){b=b.toUpperCase();return b.indexOf('PERODUA')>-1?'Perodua':b.indexOf('PROTON')>-1?'Proton':JP.some(function(j){return b.indexOf(j)>-1})?'Japanese':CN.some(function(j){return b===j||b.indexOf(j+' ')==0})?'Chinese':'Others'}
+function fuelOf(f){f=(f||'').toUpperCase();return f.indexOf('HYBRID')>-1?'Hybrid':/ELECTRIC|BEV|EV/.test(f)&&f.indexOf('PETROL')<0?'BEV':f.indexOf('DIESEL')>-1?'Diesel':'Petrol'}
+function init(c,id){if(!ch[id])ch[id]=echarts.init($(id));return ch[id]}
+var SRC={};function totals(){var t={},j={};SRC={};for(var y in TIV){t[y]=TIV[y];SRC[y]='MAA'}R.forEach(function(r){if(!$('ytd').checked||r.m<=R.maxM)j[r.y]=(j[r.y]||0)+r.n});for(var y in j)if(t[y]==null){t[y]=j[y];SRC[y]='JPJ'}return t}
+function lens(r){var v=$('lens').value;return v=='nat'?true:true}
+function setup(){var o='';for(var y=2007;y<=YMAX;y++)o+='<option>'+y+'</option>';$('a').innerHTML=o;$('b').innerHTML=o;
+['ra','rb'].forEach(function(i){$(i).max=YMAX});
+var qs=[['Last 3Y',3],['Last 5Y',5],['Last 10Y',10],['Full',99]];$('q').innerHTML='';qs.forEach(function(p){var b=document.createElement('button');b.textContent=p[0];b.onclick=function(){Y1=YMAX;Y0=Math.max(2007,YMAX-p[1]+1);if(p[1]==99)Y0=2007;render()};$('q').appendChild(b)});
+$('yp').innerHTML='';for(var y=2007;y<=YMAX;y++)(function(y){var b=document.createElement('button');b.textContent=y;b.dataset.y=y;b.onclick=function(){var i=sel.indexOf(y);if(i>-1)sel.splice(i,1);else{if(sel.length>=3)sel.shift();sel.push(y)}render()};$('yp').appendChild(b)})(y);
+var jy=[];R.forEach(function(r){if(jy.indexOf(r.y)<0)jy.push(r.y)});jy.sort();sel=jy.slice(-3)}
+function render(){
+if(Y0>Y1){var t=Y0;Y0=Y1;Y1=t}
+$('a').value=Y0;$('b').value=Y1;$('ra').value=Y0;$('rb').value=Y1;
+Array.prototype.forEach.call($('yp').children,function(b){b.className=sel.indexOf(+b.dataset.y)>-1?'on':''});
+$('src').textContent='Teal bars: MAA annual TIV (2007–2024, built in). Indigo bars: JPJ registrations from data.gov.my, latest '+R.maxY+' Jan–'+MO[R.maxM-1]+' (data refreshed '+window.UPD+'). The two sources are not comparable, so no YoY is drawn across them.';
+var T=totals(),ys=[];for(var y=Y0;y<=Y1;y++)if(T[y]!=null)ys.push(y);
+var vals=ys.map(function(y){return T[y]}),tot=vals.reduce(function(a,b){return a+b},0);
+var cagr=ys.length>1?(Math.pow(vals[vals.length-1]/vals[0],1/(ys.length-1))-1)*100:null;
+var yoy=ys.map(function(y,i){return T[y-1]&&SRC[y]==SRC[y-1]?(T[y]/T[y-1]-1)*100:null});
+var ly=ys[ys.length-1],lyoy=yoy[yoy.length-1];
+var share=null,sbps=null,xev=null,peak='n/a';
+if(R){var b=function(y){var a=0,p=0,x=0;R.forEach(function(r){if(r.y==y&&(!$('ytd').checked||r.m<=R.maxM)){a+=r.n;if(r.t=='Proton')p+=r.n;if(r.f=='Hybrid'||r.f=='BEV')x+=r.n}});return[a,p,x]};
+var c1=b(ly),c0=b(ly-1);share=c1[0]?c1[1]/c1[0]*100:null;sbps=c0[0]&&share!=null?(share-c0[1]/c0[0]*100)*100:null;xev=c1[0]?c1[2]/c1[0]*100:null;
+var mm={},pk=0,pkk='';R.forEach(function(r){if(r.y>=Y0&&r.y<=Y1){var k=r.y+'-'+r.m;mm[k]=(mm[k]||0)+r.n}});for(var k in mm)if(mm[k]>pk){pk=mm[k];pkk=k}
+peak=pk?fm(pk)+' <span class="mu">('+pkk+')</span>':'n/a'}
+function card(l,v,s){return '<div class="c"><div class="mu">'+l+'</div><div class="k">'+v+'</div><div class="mu">'+(s||'')+'</div></div>'}
+var bd=function(v){return v==null?'':'<span style="color:'+(v>=0?'var(--pos)':'var(--neg)')+'">'+(v>=0?'▲ ':'▼ ')+Math.abs(v).toFixed(1)+'%</span>'};
+$('kpi').innerHTML=card('Total volume '+Y0+'–'+Y1,fm(tot),'CAGR '+(cagr==null?'n/a':cagr.toFixed(1)+'%'))+card('Latest year '+(ly||''),fm(T[ly]),'YoY '+bd(lyoy))+card('Proton volume and share',share==null?'n/a':share.toFixed(1)+'% · '+fm(c1[1])+' units',sbps==null?'YoY needs prior-year JPJ data':(sbps>=0?'+':'')+Math.round(sbps)+' bps YoY')+card('xEV penetration (BEV + hybrid)',xev==null?'n/a':xev.toFixed(1)+'%','JPJ registrations, '+ly)+card('Peak monthly volume',peak,'');
+/* hero */
+var ml=[];if($('ann').checked)ANN.forEach(function(a){if(ys.indexOf(a[0])>-1)ml.push({xAxis:String(a[0]),label:{formatter:a[1],fontSize:10,color:'#64748B'},lineStyle:{color:'#94A3B8',type:'dashed'}})});
+init(0,'hero').setOption({tooltip:{trigger:'axis'},legend:{},grid:{left:60,right:60,top:50,bottom:30},xAxis:{type:'category',data:ys.map(String)},yAxis:[{type:'value',axisLabel:{formatter:function(v){return v/1000+'k'}}},{type:'value',axisLabel:{formatter:'{value}%'},splitLine:{show:false}}],
+series:[{name:'Units',type:'bar',data:ys.map(function(y){return{value:T[y],itemStyle:{color:SRC[y]=='JPJ'?'#6366F1':'#0F766E'}}}),itemStyle:{color:'#0F766E'},markLine:{symbol:'none',data:ml}},{name:'YoY %',type:'line',smooth:true,yAxisIndex:1,data:yoy.map(function(v){return v==null?null:+v.toFixed(1)}),itemStyle:{color:'#C8102E'}}]},true);
+/* data modules */
+var msg='<div class="empty">Upload a JPJ CSV (data.gov.my Car Registration Transactions) to render this module. No figures are estimated.</div>';
+if(!R){['wb','oem','fuel'].forEach(function(i){if(ch[i]){ch[i].dispose();delete ch[i]}$(i).innerHTML=msg})}
+else{['wb','oem','fuel'].forEach(function(i){if($(i).querySelector('.empty'))$(i).innerHTML=''});workbench();oem(ys);fuel(ys)}
+/* takeaways + table */
+var hi=ys[vals.indexOf(Math.max.apply(0,vals))],lo=ys[vals.indexOf(Math.min.apply(0,vals))];
+var g=yoy.map(function(v,i){return[v,ys[i]]}).filter(function(a){return a[0]!=null}).sort(function(a,b){return b[0]-a[0]})[0];
+$('tk').innerHTML='<li>Peak year in window: <b>'+hi+'</b> ('+fm(T[hi])+'); lowest: <b>'+lo+'</b> ('+fm(T[lo])+').</li><li>'+(g?'Fastest annual growth: <b>'+g[1]+'</b> at '+g[0].toFixed(1)+'%.':'Not enough years for growth.')+'</li><li>'+(share==null?'Proton share trend needs the JPJ file.':'Proton share in '+ly+': <b>'+share.toFixed(1)+'%</b> ('+(sbps>=0?'+':'')+Math.round(sbps)+' bps YoY).')+'</li>';
+window.rows=ys.map(function(y,i){return[y,T[y],yoy[i]==null?'':yoy[i].toFixed(1)]});drawT();
+for(var k in ch)ch[k].resize()}
+function drawT(){$('tb').innerHTML='<tr><th data-c="0">Year</th><th data-c="1">Units</th><th data-c="2">YoY %</th></tr>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+fm(r[1])+'</td><td>'+r[2]+'</td></tr>'}).join('');
+Array.prototype.forEach.call($('tb').querySelectorAll('th'),function(h){h.onclick=function(){var c=+h.dataset.c;rows.sort(function(a,b){return (+b[c]||0)-(+a[c]||0)});drawT()}})}
+
+function workbench(){var mode=$('mode').value,by=$('stk').value,s=[],cats=by=='tier'?['Perodua','Proton','Japanese','Chinese','Others']:['Petrol','Diesel','Hybrid','BEV'];
+var lim=function(y,m){return !(y==R.maxY&&m>R.maxM)};
+var agg={};R.forEach(function(r){if(sel.indexOf(r.y)>-1&&lim(r.y,r.m)){var k=r.y+'|'+(by=='tier'?r.t:r.f)+'|'+r.m;agg[k]=(agg[k]||0)+r.n}});
+sel.forEach(function(y){
+if(mode=='stk')cats.forEach(function(c){s.push({name:c,type:'bar',stack:String(y),data:MO.map(function(_,i){return agg[y+'|'+c+'|'+(i+1)]||0}),itemStyle:{color:COL[c]},tooltip:{}})});
+else{var d=MO.map(function(_,i){var a=0;cats.forEach(function(c){a+=agg[y+'|'+c+'|'+(i+1)]||0});return (y==R.maxY&&i+1>R.maxM)?null:a});
+if(mode=='cum'){var run=0;d=d.map(function(v){if(v==null)return null;run+=v;return run})}
+s.push({name:String(y),type:mode=='cum'?'line':'bar',data:d})}});
+init(0,'wb').setOption({tooltip:{trigger:'axis'},legend:{type:'scroll',data:mode=='stk'?cats:sel.map(String)},grid:{left:60,right:20,top:50,bottom:30},xAxis:{type:'category',data:MO},yAxis:{type:'value'},series:s},true)}
+function oem(ys){var m={},p={};R.forEach(function(r){if(r.y>=Y0&&r.y<=Y1&&(!$('ytd').checked||r.m<=R.maxM)){m[r.b]=(m[r.b]||0)+r.n}if(r.y==Y1-1&&(!$('ytd').checked||r.m<=R.maxM))p[r.b]=(p[r.b]||0)+r.n});
+var t=0,l=[];for(var b in m){t+=m[b];l.push([b,m[b]])}l.sort(function(a,b){return b[1]-a[1]});l=l.slice(0,10).reverse();
+init(0,'oem').setOption({tooltip:{},grid:{left:110,right:90,top:10,bottom:20},xAxis:{type:'value'},yAxis:{type:'category',data:l.map(function(a){return a[0]})},series:[{type:'bar',data:l.map(function(a){var tr=tier(a[0]);return{value:a[1],itemStyle:{color:COL[tr]||'#CBD5E1'}}}),label:{show:true,position:'right',formatter:function(o){var b=l[o.dataIndex][0],g=p[b]?((R.cy[b]||0)/p[b]-1)*100:null;return (o.value/t*100).toFixed(1)+'%'}}}]},true)}
+function fuel(ys){var a={};R.forEach(function(r){if(r.y>=Y0&&r.y<=Y1&&(!$('ytd').checked||r.m<=R.maxM)){a[r.y+r.f]=(a[r.y+r.f]||0)+r.n}});
+var F=['Petrol','Diesel','Hybrid','BEV'];init(0,'fuel').setOption({tooltip:{trigger:'axis'},legend:{},grid:{left:50,right:20,top:40,bottom:30},xAxis:{type:'category',data:ys.map(String)},yAxis:{type:'value',max:100,axisLabel:{formatter:'{value}%'}},series:F.map(function(f){return{name:f,type:'line',stack:'s',areaStyle:{},symbol:'none',itemStyle:{color:COL[f]},data:ys.map(function(y){var s=0;F.forEach(function(g){s+=a[y+g]||0});return s?+((a[y+f]||0)/s*100).toFixed(1):0})}})},true)}
+/* CSV */
+function parse(txt){var L=txt.split(/\r?\n/),sp=function(s){var o=[],c='',q=0;for(var i=0;i<s.length;i++){var h=s[i];if(h=='"')q=!q;else if(h==','&&!q){o.push(c);c=''}else c+=h}o.push(c);return o};
+var H=sp(L[0]).map(function(h){return h.trim().toLowerCase()}),fi=function(re){for(var i=0;i<H.length;i++)if(re.test(H[i]))return i;return -1},
+d=fi(/date|month/),b=fi(/maker|brand|make/),f=fi(/fuel/),n=fi(/count|total|qty|registr|units/);
+if(d<0||b<0){alert('Could not find date and brand columns in this CSV.');return}
+var m={},cy={};for(var i=1;i<L.length;i++){if(!L[i])continue;var c=sp(L[i]),dt=c[d].trim().match(/(\d{4})-(\d{2})/);if(!dt)continue;var y=+dt[1],mo=+dt[2];if(y<2007)continue;var br=c[b].trim().toUpperCase(),fu=fuelOf(f<0?'':c[f]),k=y+'|'+mo+'|'+br+'|'+fu;m[k]=(m[k]||0)+(n>=0?(+c[n]||0):1)}
+var out=[],my=0,mm=0;for(var k in m){var p=k.split('|'),y=+p[0],mo=+p[1];out.push({y:y,m:mo,b:p[2],f:p[3],t:tier(p[2]),n:m[k]});if(y>my||(y==my&&mo>mm)){my=y;mm=mo}}
+out.maxY=my;out.maxM=mm;out.cy={};out.forEach(function(r){if(r.y==my)out.cy[r.b]=(out.cy[r.b]||0)+r.n});return out}
+$('f').onchange=function(e){var fl=e.target.files[0];if(!fl)return;var rd=new FileReader();rd.onload=function(){var o=parse(rd.result);if(o&&o.length){var ny=[];o.forEach(function(r){if(ny.indexOf(r.y)<0)ny.push(r.y)});o=fin(R.filter(function(r){return ny.indexOf(r.y)<0}).concat(o));R=o;YMAX=Math.max(2026,R.maxY);setup();Y0=2007;Y1=YMAX;render()}};rd.readAsText(fl)};
+$('a').onchange=function(){Y0=+$('a').value;render()};$('b').onchange=function(){Y1=+$('b').value;render()};$('ra').oninput=function(){Y0=+$('ra').value;render()};$('rb').oninput=function(){Y1=+$('rb').value;render()};
+['ytd','ann','lens','mode','stk'].forEach(function(i){$(i).onchange=render});
+$('th').onclick=function(){var r=document.documentElement;r.dataset.theme=r.dataset.theme=='dark'?'light':'dark';render()};
+$('dl').onclick=function(){var c='Year,Units,YoY %\n'+rows.map(function(r){return r.join(',')}).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='malaysia_auto_filtered.csv';a.click()};
+window.addEventListener('resize',function(){for(var k in ch)ch[k].resize()});
+fetch('data.json').then(function(r){return r.json()}).then(function(j){R=fin(j.rows.map(function(a){return{y:a[0],m:a[1],b:a[2],f:a[3],t:tier(a[2]),n:a[4]}}));YMAX=Math.max(2026,R.maxY);window.UPD=j.updated;setup();Y0=2007;Y1=YMAX;render()}).catch(function(e){$('src').textContent='Could not load data.json ('+e.message+'). Serve this page over http(s), not file://.'});
+});
+</script></body></html>
